@@ -49,7 +49,7 @@ const announcements = useDatabaseList<Announcement>(dbRef(db, 'announcements'))
 const currentDate = ref(formatSingaporeDate(new Date()))
 let midnightTimer: number | undefined
 
-const activeAnnouncement = computed(() => announcements.value
+const activeAnnouncement = computed(() => (announcements.value || [])
   .filter(announcement => (
     typeof announcement.message === 'string'
     && announcement.message.trim().length > 0

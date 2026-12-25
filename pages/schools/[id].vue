@@ -94,7 +94,12 @@
         />
       </section>
 
-      <ReviewModal :school-id="id" :reviews="reviews" />
+      <ReviewModal
+        :school-id="id"
+        :reviews="reviews"
+        :loading="reviewsLoading"
+        :load-error="reviewsLoadError"
+      />
     </template>
   </div>
 </template>
@@ -139,11 +144,25 @@ const id = String(route.params.id)
 const db = useDatabase()
 const ballotState = useDatabaseObject<BallotHistoryRecord>(dbRef(db, `application_odds/${id}`))
 const profileState = useDatabaseObject<SchoolProfileRecord>(dbRef(db, `school_profile/${id}`))
-const reviewsState = useDatabaseList(dbRef(db, `school_review/${id}`))
+// Reviews are not needed for SSR or the visible school history. Start the
+// subscription only when the visitor opens the reviews dialog.
+const appStore = useAppStore()
+const reviewsRequested = ref(false)
+if (import.meta.client) {
+  watch(() => appStore.showReviewModel, (isOpen) => {
+    if (isOpen) reviewsRequested.value = true
+  }, { immediate: true })
+}
+const reviewsSource = computed(() => (
+  import.meta.client && reviewsRequested.value ? dbRef(db, `school_review/${id}`) : null
+))
+const reviewsState = useDatabaseList(reviewsSource)
 
 const ballot = computed(() => ballotState.value || null)
 const profile = computed(() => profileState.value || null)
 const reviews = computed(() => reviewsState.value || [])
+const reviewsLoading = computed(() => reviewsState.pending.value)
+const reviewsLoadError = computed(() => Boolean(reviewsState.error.value))
 const isLoading = computed(() => ballotState.pending.value || profileState.pending.value)
 const loadError = computed(() => ballotState.error.value || profileState.error.value)
 
