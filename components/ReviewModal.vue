@@ -50,7 +50,16 @@
               </div>
 
               <div class="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6">
-                <ul role="list" class="divide-y divide-neutral-200">
+                <p v-if="loading" role="status" class="py-6 text-sm text-neutral-600">
+                  Loading reviews…
+                </p>
+                <p v-else-if="loadError" role="alert" class="py-6 text-sm text-neutral-600">
+                  Reviews could not be loaded. Please try refreshing the page.
+                </p>
+                <p v-else-if="reviews.length === 0" role="status" class="py-6 text-sm text-neutral-600">
+                  No reviews available.
+                </p>
+                <ul v-else role="list" class="divide-y divide-neutral-200">
                   <li
                     v-for="(review, index) in reviews"
                     :key="review.id || `${review.username}-${index}`"
@@ -119,9 +128,13 @@ interface Review {
 withDefaults(defineProps<{
   schoolId?: string
   reviews?: Review[]
+  loading?: boolean
+  loadError?: boolean
 }>(), {
   schoolId: '',
   reviews: () => [],
+  loading: false,
+  loadError: false,
 })
 
 const appStore = useAppStore()

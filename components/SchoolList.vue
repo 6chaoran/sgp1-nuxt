@@ -521,7 +521,7 @@ let mobileFiltersTriggerElement: HTMLElement | null = null
 let queryTimer: ReturnType<typeof setTimeout> | undefined
 
 const schools = computed(() => (
-  schoolsFull.value.filter(school => school.odds && school.sid)
+  (schoolsFull.value || []).filter(school => school.odds && school.sid)
 ))
 
 const normalizedSearch = computed(() => searchQuery.value.trim().toLocaleLowerCase('en-SG'))

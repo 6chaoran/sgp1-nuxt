@@ -2,6 +2,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   css: ['@fontsource-variable/inter'],
   devtools: { enabled: false },
+  // These routes contain public school data only. Keep the CDN TTL short so
+  // announcements and registration data refresh promptly; don't cache APIs or
+  // future authenticated/personalized routes with this policy.
+  routeRules: {
+    '/': { headers: { 'cache-control': 'public, max-age=60, s-maxage=300' } },
+    '/area/**': { headers: { 'cache-control': 'public, max-age=60, s-maxage=300' } },
+    '/schools/**': { headers: { 'cache-control': 'public, max-age=60, s-maxage=300' } },
+    // Filenames are not versioned, so use a finite TTL rather than immutable.
+    '/school_logo/**': { headers: { 'cache-control': 'public, max-age=86400, s-maxage=86400' } },
+  },
   modules: [
     '@nuxtjs/tailwindcss',
     '@nuxt/image',
@@ -78,6 +88,9 @@ export default defineNuxtConfig({
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,png,svg,ico,jpg}'],
+      // Precache the app shell, not the entire school image catalogue.
+      // Logos and decorative illustrations remain available on demand.
+      globIgnores: ['**/school_logo/**', '**/school-planning-illustration-transparent.png'],
     },
     client: {
       installPrompt: true,
